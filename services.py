@@ -11,7 +11,7 @@ class X4GoodService:
 
     def create_user(self, user_id: str, name: str, email: str, bio: str = ""):
         query = """
-        MERGE (u:User {id: $id})
+        CREATE (u:User {id: $id})
         SET u.name = $name,
             u.email = $email,
             u.bio = $bio,

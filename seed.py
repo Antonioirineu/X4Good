@@ -12,16 +12,16 @@ def seed_database():
         print("Banco limpo. Inserindo dados do X4Good...")
 
         # 1. Usuários
-        svc.create_user("u1", "Ana", "ana@x4good.com", "Entusiasta de dados e IA")
-        svc.create_user("u2", "Bruno", "bruno@x4good.com", "Dev Python e Grafos")
-        svc.create_user("u3", "Carla", "carla@x4good.com", "Pesquisadora de ML")
+        svc.create_user("u1", "Ana", "ana@x4good.com", "Cientistas de dados e IA")
+        svc.create_user("u2", "Bruno", "bruno@x4good.com", "Professor de Programção")
+        svc.create_user("u3", "Carla", "carla@x4good.com", "Pesquisadora de IMT")
         svc.create_user("u4", "Diego", "diego@x4good.com", "Engenheiro de Dados")
-        svc.create_user("u5", "Elena", "elena@x4good.com", "Arquiteta de Software")
-        svc.create_user("u6", "Fábio", "fabio@x4good.com", "Conta bloqueada pela Ana")
+        svc.create_user("u5", "Elena", "elena@x4good.com", "Estudante de Pegadogia")
+        svc.create_user("u6", "Fábio", "fabio@x4good.com", "Um exemplo de Conta bloqueada pela Ana")
 
         # 2. Localizações e Dispositivos
         svc.set_user_location("u1", "loc1", "Fortaleza", "Brasil")
-        svc.set_user_location("u2", "loc1", "Fortaleza", "Brasil")
+        svc.set_user_location("u2", "loc1", "Rio de Janeiro", "Brasil")
         svc.set_user_location("u3", "loc2", "São Paulo", "Brasil")
         svc.set_user_device("u1", "dev1", "Smartphone Android")
         svc.set_user_device("u2", "dev2", "Notebook Windows")
@@ -46,17 +46,17 @@ def seed_database():
 
         # 5. Publicações, Tópicos, Hashtags e Mídia (POSTED, HAS_TOPIC, etc.)
         svc.create_post(
-            "u2", "p1", "Primeiros passos com Neo4j e Python!",
-            topic="Banco de Dados", hashtags=["#neo4j", "#python"],
-            media_id="m1", media_url="https://x4good.com/media/grafo.png"
+            "u2", "p1", "Primeiro trabalho de Python!",
+            topic="Banco de Dados", hashtags=["#ufc", "#python"],
+            media_id="m1", media_url="https://x4good.com/media/python.png"
         )
         svc.create_post(
-            "u4", "p2", "Como escalar recomendações em tempo real com grafos.",
-            topic="Inteligência Artificial", hashtags=["#ia", "#grafos"]
+            "u4", "p2", "Como trabalhar com Dados e IA em 2026",
+            topic="Inteligência Artificial", hashtags=["#ia", "#dados"]
         )
         svc.create_post(
-            "u5", "p3", "Arquitetura distribuída para redes sociais modernas.",
-            topic="Arquitetura", hashtags=["#cloud", "#escala"]
+            "u5", "p3", "Foto da aula de pedagogia",
+            topic="Arquitetura", hashtags=["#ufc", "#alunos"]
         )
         svc.create_post(
             "u6", "p4", "Post de usuário bloqueado (não deve aparecer para Ana).",

@@ -1,7 +1,7 @@
 from neo4j import GraphDatabase
 
 URI = "bolt://localhost:7687"
-AUTH = ("neo4j", "SUA_SENHA_AQUI")  
+AUTH = ("neo4j", "x4good0irineu")  
 
 class Neo4jConnection:
     def __init__(self, uri=URI, auth=AUTH):
