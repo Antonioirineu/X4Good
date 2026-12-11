@@ -35,6 +35,8 @@ def main():
     conn = Neo4jConnection()
     svc = X4GoodService(conn)
 
+    msg_bloqueio = "Operação não permitida: verifique os IDs ou se há bloqueio entre os usuários."
+
     try:
         while True:
             exibir_menu()
@@ -54,25 +56,37 @@ def main():
                     name = input("Novo nome (Enter para manter): ").strip() or None
                     bio = input("Nova bio (Enter para manter): ").strip() or None
                     res = svc.update_user_profile(uid, name, bio)
-                    print("Perfil atualizado:", res if res else "Usuário não encontrado.")
+                    if res:
+                        print("Perfil atualizado:", res)
+                    else:
+                        print("Operação não realizada: usuário não encontrado.")
 
                 elif opcao == "3":
                     u1 = input("ID de quem vai seguir: ").strip()
                     u2 = input("ID de quem será seguido: ").strip()
                     res = svc.follow_user(u1, u2)
-                    print("Resultado:", res if res else "Verifique os IDs informados.")
+                    if res:
+                        print("Seguimento registrado:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "4":
                     u1 = input("ID do usuário 1: ").strip()
                     u2 = input("ID do usuário 2: ").strip()
                     res = svc.add_friend(u1, u2)
-                    print("Amizade criada:", res if res else "Verifique os IDs informados.")
+                    if res:
+                        print("Amizade criada:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "5":
                     u1 = input("ID de quem vai bloquear: ").strip()
                     u2 = input("ID de quem será bloqueado: ").strip()
                     res = svc.block_user(u1, u2)
-                    print("Bloqueio aplicado:", res if res else "Verifique os IDs informados.")
+                    if res:
+                        print("Bloqueio aplicado:", res)
+                    else:
+                        print("Operação não realizada: verifique os IDs informados.")
 
                 elif opcao == "6":
                     uid = input("ID do usuário: ").strip()
@@ -80,7 +94,10 @@ def main():
                     cname = input("Nome da comunidade: ").strip()
                     role = input("Papel (member/admin) [member]: ").strip() or "member"
                     res = svc.join_community(uid, cid, cname, role)
-                    print("Vínculo criado:", res if res else "Usuário não encontrado.")
+                    if res:
+                        print("Vínculo criado:", res)
+                    else:
+                        print("Operação não realizada: usuário não encontrado.")
 
                 elif opcao == "7":
                     uid = input("ID do autor: ").strip()
@@ -90,14 +107,20 @@ def main():
                     tags_raw = input("Hashtags separadas por vírgula (opcional): ").strip()
                     hashtags = [t.strip() for t in tags_raw.split(",") if t.strip()] if tags_raw else []
                     res = svc.create_post(uid, pid, content, topic=topic, hashtags=hashtags)
-                    print("Post criado:", res if res else "Autor não encontrado.")
+                    if res:
+                        print("Post criado:", res)
+                    else:
+                        print("Operação não realizada: autor não encontrado.")
 
                 elif opcao == "8":
                     uid = input("ID do usuário: ").strip()
                     pid = input("ID do post: ").strip()
                     reaction = input("Reação (love/like/insightful) [love]: ").strip() or "love"
                     res = svc.like_post(uid, pid, reaction)
-                    print("Curtida registrada:", res if res else "Verifique usuário e post.")
+                    if res:
+                        print("Curtida registrada:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "9":
                     uid = input("ID do usuário: ").strip()
@@ -105,20 +128,29 @@ def main():
                     cmid = input("ID do comentário (ex: cm2): ").strip()
                     text = input("Texto do comentário: ").strip()
                     res = svc.comment_post(uid, pid, cmid, text)
-                    print("Comentário registrado:", res if res else "Verifique usuário e post.")
+                    if res:
+                        print("Comentário registrado:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "10":
                     uid = input("ID do usuário: ").strip()
                     pid = input("ID do post: ").strip()
                     context = input("Contexto (feed/story/dm) [feed]: ").strip() or "feed"
                     res = svc.share_post(uid, pid, context)
-                    print("Compartilhamento registrado:", res if res else "Verifique usuário e post.")
+                    if res:
+                        print("Compartilhamento registrado:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "11":
                     uid = input("ID do usuário a marcar: ").strip()
                     pid = input("ID do post: ").strip()
                     res = svc.tag_user_in_post(uid, pid)
-                    print("Marcação registrada:", res if res else "Verifique usuário e post.")
+                    if res:
+                        print("Marcação registrada:", res)
+                    else:
+                        print(msg_bloqueio)
 
                 elif opcao == "12":
                     uid = input("ID do usuário para recomendações (ex: u1): ").strip()

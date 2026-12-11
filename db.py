@@ -1,13 +1,13 @@
 from neo4j import GraphDatabase
 
-URI = "bolt://localhost:7687"
+URI = "bolt://localhost:7687"  # endereço de conexão 
 AUTH = ("neo4j", "x4good0irineu")  
 
-class Neo4jConnection:
-    def __init__(self, uri=URI, auth=AUTH):
+class Neo4jConnection: 
+    def __init__(self, uri=URI, auth=AUTH): 
         self.driver = GraphDatabase.driver(uri, auth=auth)
 
-    def close(self):
+    def close(self): 
         self.driver.close()
 
     def verify(self):

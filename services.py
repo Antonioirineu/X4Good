@@ -11,11 +11,13 @@ class X4GoodService:
 
     def create_user(self, user_id: str, name: str, email: str, bio: str = ""):
         query = """
-        CREATE (u:User {id: $id})
-        SET u.name = $name,
-            u.email = $email,
-            u.bio = $bio,
-            u.created_at = coalesce(u.created_at, datetime())
+        CREATE (u:User {
+            id: $id,
+            name: $name,
+            email: $email,
+            bio: $bio,
+            created_at: datetime()
+        })
         RETURN u.id AS id, u.name AS name, u.email AS email
         """
         return self.conn.run_query(
@@ -69,6 +71,7 @@ class X4GoodService:
         query = """
         MATCH (u1:User {id: $follower_id}), (u2:User {id: $target_id})
         WHERE u1 <> u2
+          AND NOT (u1)-[:BLOCKED]-(u2)
         MERGE (u1)-[r:FOLLOWS]->(u2)
         SET r.timestamp = datetime()
         RETURN u1.name AS follower, u2.name AS following
@@ -82,6 +85,7 @@ class X4GoodService:
         query = """
         MATCH (u1:User {id: $u1}), (u2:User {id: $u2})
         WHERE u1 <> u2
+          AND NOT (u1)-[:BLOCKED]-(u2)
         MERGE (u1)-[r1:FRIEND_OF]->(u2)
         SET r1.timestamp = datetime()
         MERGE (u2)-[r2:FRIEND_OF]->(u1)
@@ -154,11 +158,12 @@ class X4GoodService:
     ):
         query = """
         MATCH (u:User {id: $user_id})
-        MERGE (p:Post {id: $post_id})
-        SET p.content = $content,
-            p.created_at = coalesce(p.created_at, datetime())
-        MERGE (u)-[r:POSTED]->(p)
-        SET r.timestamp = coalesce(r.timestamp, datetime())
+        CREATE (p:Post {
+            id: $post_id,
+            content: $content,
+            created_at: datetime()
+        })
+        CREATE (u)-[:POSTED {timestamp: datetime()}]->(p)
         WITH p
         FOREACH (_ IN CASE WHEN $topic IS NOT NULL THEN [1] ELSE [] END |
             MERGE (t:Topic {name: $topic})
@@ -190,7 +195,8 @@ class X4GoodService:
 
     def like_post(self, user_id: str, post_id: str, reaction: str = "love"):
         query = """
-        MATCH (u:User {id: $user_id}), (p:Post {id: $post_id})
+        MATCH (u:User {id: $user_id}), (author:User)-[:POSTED]->(p:Post {id: $post_id})
+        WHERE NOT (u)-[:BLOCKED]-(author)
         MERGE (u)-[r:LIKES]->(p)
         SET r.timestamp = datetime(), r.reaction = $reaction
         RETURN u.name AS user, p.id AS post_id, r.reaction AS reaction
@@ -201,13 +207,15 @@ class X4GoodService:
 
     def comment_post(self, user_id: str, post_id: str, comment_id: str, text: str):
         query = """
-        MATCH (u:User {id: $user_id}), (p:Post {id: $post_id})
-        MERGE (c:Comment {id: $comment_id})
-        SET c.text = $text, c.created_at = coalesce(c.created_at, datetime())
-        MERGE (u)-[r1:POSTED]->(c)
-        SET r1.timestamp = datetime()
-        MERGE (c)-[r2:COMMENTS_ON]->(p)
-        SET r2.timestamp = datetime()
+        MATCH (u:User {id: $user_id}), (author:User)-[:POSTED]->(p:Post {id: $post_id})
+        WHERE NOT (u)-[:BLOCKED]-(author)
+        CREATE (c:Comment {
+            id: $comment_id,
+            text: $text,
+            created_at: datetime()
+        })
+        CREATE (u)-[:POSTED {timestamp: datetime()}]->(c)
+        CREATE (c)-[:COMMENTS_ON {timestamp: datetime()}]->(p)
         MERGE (u)-[r3:COMMENTS_ON]->(p)
         SET r3.timestamp = datetime()
         RETURN u.name AS user, c.text AS comment, p.id AS post_id
@@ -224,7 +232,8 @@ class X4GoodService:
 
     def share_post(self, user_id: str, post_id: str, context: str = "feed"):
         query = """
-        MATCH (u:User {id: $user_id}), (p:Post {id: $post_id})
+        MATCH (u:User {id: $user_id}), (author:User)-[:POSTED]->(p:Post {id: $post_id})
+        WHERE NOT (u)-[:BLOCKED]-(author)
         MERGE (u)-[r:SHARES]->(p)
         SET r.timestamp = datetime(), r.context = $context
         RETURN u.name AS user, p.id AS post_id
@@ -235,7 +244,8 @@ class X4GoodService:
 
     def tag_user_in_post(self, user_id: str, post_id: str):
         query = """
-        MATCH (u:User {id: $user_id}), (p:Post {id: $post_id})
+        MATCH (u:User {id: $user_id}), (author:User)-[:POSTED]->(p:Post {id: $post_id})
+        WHERE NOT (u)-[:BLOCKED]-(author)
         MERGE (u)-[r:TAGGED_IN]->(p)
         SET r.timestamp = datetime()
         RETURN u.name AS tagged_user, p.id AS post_id
@@ -244,7 +254,8 @@ class X4GoodService:
 
     def view_post(self, user_id: str, post_id: str, duration_sec: int = 10):
         query = """
-        MATCH (u:User {id: $user_id}), (p:Post {id: $post_id})
+        MATCH (u:User {id: $user_id}), (author:User)-[:POSTED]->(p:Post {id: $post_id})
+        WHERE NOT (u)-[:BLOCKED]-(author)
         MERGE (u)-[r:VIEWED]->(p)
         SET r.timestamp = datetime(), r.duration_sec = $duration_sec
         RETURN u.name AS user, p.id AS post_id
