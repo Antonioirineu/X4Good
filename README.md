@@ -2,6 +2,9 @@
 
 Projeto desenvolvido em **Python** e **Neo4j (Cypher)** para atender à especificação de requisitos da plataforma de mídia social **X4Good**, modelando interações sociais, comunidades, conteúdos multimídia, controle de privacidade e recomendações personalizadas baseadas em travessias de grafo.
 
+Nome: Antônio Irineu Filho - 509916  
+Nome: Carlos Eduardo Moura Santos - 514072
+
 ---
 
 ## 1. Visão Geral e Arquitetura

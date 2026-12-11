@@ -5,9 +5,8 @@ class X4GoodService:
     def __init__(self, conn: Neo4jConnection):
         self.conn = conn
 
-    # ==========================================================
-    # 3.1 GERENCIAMENTO DE USUÁRIOS
-    # ==========================================================
+    # GERENCIAMENTO DE USUÁRIOS
+    
 
     def create_user(self, user_id: str, name: str, email: str, bio: str = ""):
         query = """
@@ -142,9 +141,7 @@ class X4GoodService:
             },
         )
 
-    # ==========================================================
-    # 3.2 GERENCIAMENTO DE CONTEÚDO
-    # ==========================================================
+    #  GERENCIAMENTO DE CONTEÚDO
 
     def create_post(
         self,
@@ -265,9 +262,7 @@ class X4GoodService:
             {"user_id": user_id, "post_id": post_id, "duration_sec": duration_sec},
         )
 
-    # ==========================================================
-    # 3.3 MECANISMO DE RECOMENDAÇÃO (com filtro de privacidade)
-    # ==========================================================
+    #  MECANISMO DE RECOMENDAÇÃO (com filtro de privacidade)
 
     def recommend_friends(self, user_id: str, limit: int = 5):
         # Amigos de amigos que o usuário ainda não conhece e não bloqueou

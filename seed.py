@@ -42,7 +42,7 @@ def seed_database():
         svc.join_community("u2", "c1", "Ciência de Dados Brasil")
         svc.join_community("u2", "c2", "IA Generativa")
         svc.join_community("u3", "c2", "IA Generativa")
-        svc.join_community("u3", "c3", "Grafos e Neo4j")
+        svc.join_community("u3", "c3", "Copa do Mundo")
 
         # 5. Publicações, Tópicos, Hashtags e Mídia (POSTED, HAS_TOPIC, etc.)
         svc.create_post(
@@ -78,8 +78,8 @@ def seed_database():
         # 7. Entidades e relacionamentos complementares da especificação
         # (Event, Advertisement, RECOMMENDED, SIMILAR_TO)
         conn.run_query("""
-        MERGE (e:Event {id: "ev1", title: "Summit X4Good IA 2026", mode: "online"})
-        MERGE (ad:Advertisement {id: "ad1", title: "Curso Avançado de Cypher", sponsor: "X4Good Ads"})
+        MERGE (e:Event {id: "ev1", title: "SANA 2026", mode: "online"})
+        MERGE (ad:Advertisement {id: "ad1", title: "Curso Avançado de Matematica", sponsor: "SANA Ads"})
         WITH e, ad
         MATCH (u1:User {id: "u1"}), (u3:User {id: "u3"}), (p2:Post {id: "p2"}), (p3:Post {id: "p3"})
         MERGE (u1)-[:ATTENDS {timestamp: datetime()}]->(e)
